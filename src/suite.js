@@ -1,4 +1,4 @@
-// 若初电类工程实验室 7 站统一导航与跨站联动模块（零依赖原生 ESM）
+// 若初电类工程实验室 9 站统一导航与跨站联动模块（零依赖原生 ESM）
 
 export const LAB_SUITE = [
   { id: 'ruochu-lab', name: '通信与信号', badge: 'Ψ', port: 4185, url: 'https://ruochuawa.github.io/ruochu-lab/' },
@@ -8,6 +8,8 @@ export const LAB_SUITE = [
   { id: 'ruochu-ctrl', name: 'PID 与控制系统', badge: 'PID', port: 4189, url: 'https://ruochuawa.github.io/ruochu-ctrl/' },
   { id: 'ruochu-dsp', name: '数字信号处理', badge: 'DSP', port: 4190, url: 'https://ruochuawa.github.io/ruochu-dsp/' },
   { id: 'ruochu-spice', name: '模拟电路 SPICE', badge: 'S', port: 4191, url: 'https://ruochuawa.github.io/ruochu-spice/' },
+  { id: 'ruochu-cpu', name: 'RISC-V 五级流水线', badge: 'CPU', port: 4192, url: 'https://ruochuawa.github.io/ruochu-cpu/' },
+  { id: 'ruochu-power', name: '电力电子与开关电源', badge: 'PWR', port: 4193, url: 'https://ruochuawa.github.io/ruochu-power/' },
 ];
 
 export function buildLabUrl(targetRepo, params = {}, loc = globalThis.location) {
@@ -53,7 +55,7 @@ function ensureSuiteStyles() {
     .suite-trigger:hover { border-color: #38bdf8; background: rgba(24, 45, 74, 0.95); }
     .suite-menu {
       position: absolute; top: calc(100% + 6px); right: 0; z-index: 999;
-      min-width: 224px; padding: 6px; border-radius: 10px;
+      min-width: 236px; padding: 6px; border-radius: 10px;
       background: #0c1726; border: 1px solid #1e334f;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
       display: none; flex-direction: column; gap: 2px;
@@ -71,13 +73,13 @@ function ensureSuiteStyles() {
     }
     .suite-badge {
       display: inline-flex; align-items: center; justify-content: center;
-      min-width: 30px; height: 20px; padding: 0 5px; border-radius: 5px;
+      min-width: 34px; height: 20px; padding: 0 5px; border-radius: 5px;
       background: rgba(56, 189, 248, 0.12); color: #38bdf8;
       font-size: 10.5px; font-weight: 700; font-family: ui-monospace, monospace;
     }
     .suite-banner {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      margin: 8px 16px 0; padding: 8px 14px; border-radius: 8px;
+      max-width: 1460px; margin: 0 auto 12px; padding: 8px 14px; border-radius: 8px;
       background: linear-gradient(90deg, rgba(56, 189, 248, 0.15), rgba(251, 191, 36, 0.1));
       border: 1px solid rgba(56, 189, 248, 0.35); color: #e2e8f0; font-size: 13px;
     }
