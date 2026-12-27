@@ -278,13 +278,13 @@ $('btn-to-dsp').addEventListener('click', () => {
 });
 
 const inbound = parseHandoffParams();
-if (inbound.from === 'logic') {
+if (inbound.from === 'logic' || inbound.from === 'power') {
   const targetId = CIRCUITS.some((c) => c.id === inbound.circuit) ? inbound.circuit : 'rc-lowpass';
   loadCircuit(targetId);
   const circuit = getCircuitById(state.circuitId);
   const rawHz = Number(inbound.freq);
   if (Number.isFinite(rawHz) && rawHz > 0) {
-    // 将总线的位速率/时钟频率折算到 RC 沙盒方波可观区（100~3000 Hz），让用户立刻看到边沿被寄生 RC 拉圆
+    // 将总线的位速率/开关频率折算到 RC 沙盒方波可观区（100~3000 Hz），让用户立刻看到边沿被寄生 RC 拉圆
     const mappedHz = rawHz > 3000
       ? Math.max(300, Math.min(3000, Math.round(300 + Math.log10(rawHz / 1000) * 850)))
       : Math.max(100, Math.min(3000, Math.round(rawHz / 50) * 50));
@@ -297,9 +297,10 @@ if (inbound.from === 'logic') {
       drawAll();
     }
     const rawText = rawHz >= 1e6 ? `${(rawHz / 1e6).toFixed(2)} MHz` : rawHz >= 1e3 ? `${(rawHz / 1e3).toFixed(1)} kHz` : `${rawHz} Hz`;
-    const note = rawHz > 3000 ? `（原速率 ${rawText} 已时间缩放至 ${mappedHz} Hz 观测边沿）` : `（方波频率 ${mappedHz} Hz）`;
+    const note = rawHz > 3000 ? `（原频率 ${rawText} 已时间缩放至 ${mappedHz} Hz 观测边沿）` : `（方波频率 ${mappedHz} Hz）`;
+    const fromName = inbound.from === 'power' ? '电力电子与开关电源沙盒' : '数字逻辑与总线工作台';
     showHandoffBanner(
-      `已从 数字逻辑与总线工作台 导入：${inbound.label || inbound.proto || '总线方波'} ${note}`,
+      `已从 ${fromName} 导入：${inbound.label || inbound.proto || '方波激励'} ${note}`,
     );
   }
 }
