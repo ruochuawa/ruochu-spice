@@ -1,6 +1,7 @@
 import { CIRCUITS, getCircuitById } from './circuits.js';
 import { MnaCircuit } from './mna.js';
 import { renderBode, renderSchematic, renderScope } from './renderer.js';
+import { buildLabUrl, mountSuiteSwitcher, parseHandoffParams, showHandoffBanner } from './suite.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -255,6 +256,53 @@ $('btn-png').addEventListener('click', () => {
 });
 
 loadCircuit(CIRCUITS[0].id);
+
+// 挂载 7 站统一导航与跨站联动
+mountSuiteSwitcher(document.querySelector('.top-actions'), 'ruochu-spice');
+
+$('btn-to-dsp').addEventListener('click', () => {
+  const circuit = getCircuitById(state.circuitId);
+  const fc = Math.round(state.acResult?.cutoffHz || state.acResult?.peakFreq || 500);
+  const peakLinear = state.acResult && Number.isFinite(state.acResult.peakDb)
+    ? Math.pow(10, Math.max(0, state.acResult.peakDb) / 20)
+    : 0.707;
+  const q = Math.max(0.5, Math.min(8, Number(peakLinear.toFixed(2))));
+  const url = buildLabUrl('ruochu-dsp', {
+    from: 'spice',
+    fc,
+    type: 'lowpass',
+    q,
+    label: `${circuit.name} (fc=${fc}Hz)`,
+  });
+  window.location.href = url;
+});
+
+const inbound = parseHandoffParams();
+if (inbound.from === 'logic') {
+  const targetId = CIRCUITS.some((c) => c.id === inbound.circuit) ? inbound.circuit : 'rc-lowpass';
+  loadCircuit(targetId);
+  const circuit = getCircuitById(state.circuitId);
+  const rawHz = Number(inbound.freq);
+  if (Number.isFinite(rawHz) && rawHz > 0) {
+    // 将总线的位速率/时钟频率折算到 RC 沙盒方波可观区（100~3000 Hz），让用户立刻看到边沿被寄生 RC 拉圆
+    const mappedHz = rawHz > 3000
+      ? Math.max(300, Math.min(3000, Math.round(300 + Math.log10(rawHz / 1000) * 850)))
+      : Math.max(100, Math.min(3000, Math.round(rawHz / 50) * 50));
+    if (state.params.V1_freq !== undefined) {
+      state.params.V1_freq = mappedHz;
+      state.wave = 'square';
+      renderWaveButtons(circuit);
+      renderParamSliders(circuit);
+      rebuildCircuit({ resetTime: true });
+      drawAll();
+    }
+    const rawText = rawHz >= 1e6 ? `${(rawHz / 1e6).toFixed(2)} MHz` : rawHz >= 1e3 ? `${(rawHz / 1e3).toFixed(1)} kHz` : `${rawHz} Hz`;
+    const note = rawHz > 3000 ? `（原速率 ${rawText} 已时间缩放至 ${mappedHz} Hz 观测边沿）` : `（方波频率 ${mappedHz} Hz）`;
+    showHandoffBanner(
+      `已从 数字逻辑与总线工作台 导入：${inbound.label || inbound.proto || '总线方波'} ${note}`,
+    );
+  }
+}
 
 function tick() {
   if (state.running) {
