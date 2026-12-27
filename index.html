@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="若初实时模拟电路与 SPICE 仿真沙盒：基于浏览器原生 MNA 改进节点分析与牛顿迭代求解器，实时可视化电流动画、示波器波形与 AC 频响波特图。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23081220'/%3E%3Cpath d='M10 32h10l5-14 8 28 7-14h14' fill='none' stroke='%2338bdf8' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>若初模拟电路与 SPICE 实时沙盒 · Ruochu SPICE</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">S</div>
+      <div>
+        <h1>若初模拟电路与 SPICE 实时沙盒</h1>
+        <p>MNA 改进节点瞬态求解 · 非线性牛顿迭代 · 实时电流流向与 AC 波特图</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-toggle" class="btn btn-primary" type="button">暂停</button>
+      <button id="btn-reset" class="btn" type="button">复位</button>
+      <button id="btn-netlist" class="btn" type="button">导出 SPICE 网表</button>
+      <button id="btn-png" class="btn" type="button">导出原理图 PNG</button>
+    </div>
+  </header>
+
+  <section class="metrics">
+    <div class="metric"><span>输出峰峰值 Vpp</span><b id="m-vpp">0.00 V</b></div>
+    <div class="metric"><span>输出直流均值 Vdc</span><b id="m-vdc">0.00 V</b></div>
+    <div class="metric"><span>观测支路峰值电流</span><b id="m-ipeak">0.00 mA</b></div>
+    <div class="metric"><span>AC 截止 / 谐振特征</span><b id="m-ac">—</b></div>
+  </section>
+
+  <main class="layout">
+    <aside class="card stack">
+      <div>
+        <div class="sec-title">经典模拟电路预设</div>
+        <div class="chip-grid" id="circuit-list"></div>
+      </div>
+
+      <div class="stack" id="wave-box">
+        <div class="sec-title">激励源波形</div>
+        <div class="chip-row" id="wave-btns"></div>
+      </div>
+
+      <div class="stack">
+        <div class="sec-title">元件与激励参数（实时生效）</div>
+        <div class="stack" id="param-sliders"></div>
+      </div>
+
+      <div class="stack">
+        <div class="sec-title">示波器通道</div>
+        <div class="chip-row">
+          <button id="btn-show-i" class="chip active" type="button">叠加电流波形 I(t)</button>
+        </div>
+      </div>
+
+      <p class="hint">导线颜色随节点瞬时电压变化（琥珀正压 / 冰蓝负压），发光粒子实时指示支路电流方向与强弱。</p>
+    </aside>
+
+    <section class="stage-wrap">
+      <div class="card stack">
+        <div class="scene-banner">
+          <div>
+            <strong id="scene-title">RC 低通 / 积分器</strong>
+            <span id="scene-sub"> · 观察一阶 RC 网络对方波的指数充放电与 -20 dB/dec 频响滚降</span>
+          </div>
+          <span id="sim-time">t = 0.00 ms</span>
+        </div>
+
+        <div class="canvas-box">
+          <canvas id="schem-canvas" width="900" height="480"></canvas>
+        </div>
+
+        <div class="legend">
+          <span><i class="dot dot-pos"></i>正电压节点</span>
+          <span><i class="dot dot-neg"></i>负电压节点</span>
+          <span><i class="dot dot-cur"></i>电流粒子流向</span>
+          <span><i class="dot dot-on"></i>二极管导通高亮</span>
+        </div>
+      </div>
+
+      <div class="sub-panels">
+        <div class="sub-card">
+          <div class="sec-title">实时多通道示波器</div>
+          <canvas id="scope-canvas" width="520" height="190"></canvas>
+        </div>
+        <div class="sub-card">
+          <div class="bode-head">
+            <div class="sec-title">AC 频响波特图</div>
+            <span id="bode-meta" class="bode-meta">—</span>
+          </div>
+          <canvas id="bode-canvas" width="340" height="190"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

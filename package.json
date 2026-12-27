@@ -1,0 +1,11 @@
+{
+  "name": "ruochu-spice",
+  "version": "1.0.0",
+  "description": "若初实时模拟电路与 SPICE 仿真沙盒：纯浏览器改进节点分析法（MNA）瞬态求解器、非线性二极管/运放牛顿迭代与 AC 波特图分析",
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
